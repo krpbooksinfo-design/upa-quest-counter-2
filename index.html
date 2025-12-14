@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ウパクエストカウンター</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin:0; padding:10px; background:#f7f7f7; }
+  .top { text-align:center; margin-bottom:10px; }
+  .fullpower { font-size:32px; font-weight:bold; }
+  .row { display:flex; gap:10px; }
+  .left, .right { flex:1; }
+  .box { background:#fff; padding:10px; border-radius:10px; margin-bottom:10px; }
+  button { font-size:18px; padding:10px; margin:4px; }
+  .small { font-size:14px; }
+</style>
+</head>
+<body>
+
+<div class="top box">
+  <div class="fullpower">フルパワー：<span id="fullPower">0</span></div>
+</div>
+
+<div class="row">
+  <div class="left">
+    <div class="box">
+      <div>パワー：<span id="power">0</span></div>
+      <div class="small">ひとつ前の計算結果：<span id="powerPrev">0</span></div>
+    </div>
+
+    <div class="box">
+      <input id="calcDisplay" value="0" readonly style="width:100%; font-size:24px; text-align:right;">
+      <div>
+        <button onclick="press('7')">7</button><button onclick="press('8')">8</button><button onclick="press('9')">9</button><button onclick="press('+')">+</button>
+      </div>
+      <div>
+        <button onclick="press('4')">4</button><button onclick="press('5')">5</button><button onclick="press('6')">6</button><button onclick="press('-')">-</button>
+      </div>
+      <div>
+        <button onclick="press('1')">1</button><button onclick="press('2')">2</button><button onclick="press('3')">3</button><button onclick="press('*')">×</button>
+      </div>
+      <div>
+        <button onclick="press('0')">0</button><button onclick="press('00')">00</button><button onclick="calcEqual()">=</button><button onclick="clearCalc()">C</button>
+      </div>
+    </div>
+
+    <button onclick="calcFullPower()">フルパワー！</button>
+    <button class="small" onclick="undoPower()">ひとつまえに戻す</button>
+  </div>
+
+  <div class="right">
+    <div class="box">
+      なかま：<span id="friends">1</span><br>
+      <button onclick="friends++ ; updateFriends()">＋</button>
+      <button onclick="friends-- ; updateFriends()">－</button>
+    </div>
+
+    <div class="box">
+      <div>🎲 サイコロ</div>
+      <div id="diceResult">-</div>
+      <button onclick="rollDice()">ふる</button>
+    </div>
+
+    <div class="box">
+      <div>🪙 コイントス</div>
+      <div id="coinResult">-</div>
+      <button onclick="flipCoin()">なげる</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let display = '0';
+let power = 0;
+let powerHistory = [];
+let friends = 1;
+
+function press(v){
+  if(display==='0') display='';
+  display += v;
+  document.getElementById('calcDisplay').value = display;
+}
+
+function calcEqual(){
+  try{
+    powerHistory.push(power);
+    power = Math.min(999999, eval(display));
+    document.getElementById('power').textContent = power;
+    document.getElementById('powerPrev').textContent = powerHistory[powerHistory.length-1] ?? 0;
+    display='0';
+    document.getElementById('calcDisplay').value = display;
+  }catch{}
+}
+
+function clearCalc(){
+  display='0';
+  document.getElementById('calcDisplay').value = display;
+}
+
+function undoPower(){
+  if(powerHistory.length>0){
+    power = powerHistory.pop();
+    document.getElementById('power').textContent = power;
+    document.getElementById('powerPrev').textContent = powerHistory[powerHistory.length-1] ?? 0;
+  }
+}
+
+function updateFriends(){
+  if(friends<1) friends=1;
+  if(friends>99) friends=99;
+  document.getElementById('friends').textContent = friends;
+}
+
+function calcFullPower(){
+  const result = Math.min(9999999, power * friends);
+  document.getElementById('fullPower').textContent = result;
+}
+
+// ---- 演出追加部分 ----
+function rollDice(){
+  const el = document.getElementById('diceResult');
+  let count = 0;
+  const interval = setInterval(()=>{
+    el.textContent = Math.floor(Math.random()*6)+1;
+    count++;
+  },100);
+  setTimeout(()=>{
+    clearInterval(interval);
+    el.textContent = Math.floor(Math.random()*6)+1;
+  },1000);
+}
+
+function flipCoin(){
+  const el = document.getElementById('coinResult');
+  let count = 0;
+  const interval = setInterval(()=>{
+    el.textContent = Math.random()<0.5 ? 'おもて' : 'うら';
+    count++;
+  },100);
+  setTimeout(()=>{
+    clearInterval(interval);
+    el.textContent = Math.random()<0.5 ? 'おもて' : 'うら';
+  },1000);
+}
+</script>
+</body>
+</html>
